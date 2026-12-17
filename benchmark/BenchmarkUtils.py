@@ -399,7 +399,6 @@ def sampleGaussian(mean, std):
     '''
     Sampling with the re-parametric trick.
     '''
-    d = dist.normal.Normal(torch.Tensor([0.]), torch.Tensor([1.]))
-    r = d.sample(mean.size()).squeeze(-1)
+    r = torch.randn_like(mean)  # follows mean's device/dtype
     x = r * std.float() + mean.float()
     return x

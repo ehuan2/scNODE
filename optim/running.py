@@ -91,7 +91,6 @@ def scNODETrainWithPreTrain(
     latent_encoder = latent_ode_model.latent_encoder
     obs_decoder = latent_ode_model.obs_decoder
     all_train_data = torch.cat(train_data, dim=0)
-    all_train_tps = np.concatenate([np.repeat(t, train_data[i].shape[0]) for i, t in enumerate(train_tps)])
     if pretrain_iters > 0:
         dim_reduction_params = itertools.chain(*[latent_encoder.parameters(), obs_decoder.parameters()])
         dim_reduction_optimizer = torch.optim.Adam(params=dim_reduction_params, lr=pretrain_lr, betas=(0.95, 0.99))

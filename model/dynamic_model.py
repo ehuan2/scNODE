@@ -106,7 +106,7 @@ class scNODE(nn.Module):
         latent_list = []
         recons_list = []
         for t, t_data in enumerate(data):
-            latent_mean, latent_std = self.latent_encoder(torch.FloatTensor(t_data))
+            latent_mean, latent_std = self.latent_encoder(torch.as_tensor(t_data, dtype=torch.float32))
             latent_sample = self._sampleGaussian(latent_mean, latent_std)
             recon_obs = self.obs_decoder(latent_sample)
             latent_list.append(latent_sample)
@@ -118,7 +118,6 @@ class scNODE(nn.Module):
         '''
         Sampling with the re-parametric trick.
         '''
-        d = dist.normal.Normal(torch.Tensor([0.]), torch.Tensor([1.]))
-        r = d.sample(mean.size()).squeeze(-1)
+        r = torch.randn_like(mean)  # follows mean's device/dtype
         x = r * std.float() + mean.float()
         return x
