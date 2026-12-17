@@ -66,7 +66,8 @@ def constructscNODEModel(
 
 def scNODETrainWithPreTrain(
         train_data, train_tps, latent_ode_model, latent_coeff, epochs,
-        iters, batch_size, lr, pretrain_iters=200, pretrain_lr=1e-3, kl_coeff=0.0
+        iters, batch_size, lr, pretrain_iters=200, pretrain_lr=1e-3, kl_coeff=0.0,
+        loss_type="sinkhorn"
 ):
     '''
     Train scNODE model.
@@ -80,6 +81,7 @@ def scNODETrainWithPreTrain(
     :param lr (float): Learning rate. We recommend using a small learning rate, e.g., 1e-3.
     :param pretrain_iters (int): Number of pre-training iterations.
     :param pretrain_lr (float): Pre-training learning rate. We recommend using a small learning rate, e.g., 1e-3.
+    :param loss_type (str): geomloss loss for both the OT loss and the dynamic regularization, e.g. "sinkhorn" or "energy".
     :return:
         (torch.Model) Trained scNODE model.
         (list) Training Loss at each iteration.
@@ -150,9 +152,9 @@ def scNODETrainWithPreTrain(
             # OT loss between true and reconstructed cell sets at each time point
             # Note: we compare the predicted batch with 200 randomly picked true cells, in order to save computational
             #       time. With sufficient number of training iterations, all true cells can be used.
-            ot_loss = SinkhornLoss(train_data, recon_obs, blur=blur, scaling=scaling, batch_size=200)
+            ot_loss = SinkhornLoss(train_data, recon_obs, blur=blur, scaling=scaling, batch_size=200, loss_type=loss_type)
             # Dynamic regularization: Difference between encoder latent and DE latent
-            dynamic_reg = SinkhornLoss(encoder_latent_seq, latent_seq, blur=blur, scaling=scaling, batch_size=None)
+            dynamic_reg = SinkhornLoss(encoder_latent_seq, latent_seq, blur=blur, scaling=scaling, batch_size=None, loss_type=loss_type)
             loss = ot_loss + latent_coeff * dynamic_reg
             epoch_pbar.set_postfix(
                 {"Loss": "{:.3f} | OT={:.3f}, Dynamic_Reg={:.3f}".format(loss, ot_loss, dynamic_reg)})
